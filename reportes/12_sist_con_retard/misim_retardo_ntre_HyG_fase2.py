@@ -147,6 +147,16 @@ def crear_dinamica_desde_tf(num, den):
     return dinamica_sistema, A, B, C, D
 
 
+def crear_controlador_p(k):
+    """
+    Devuelve la función update del controlador P.
+    update(r, y) -> u
+    """
+    def update(r, y):
+        return k * (r - y)
+
+    return update
+
 def paso_rk4(dinamica_sistema, x, u, dt):
     """
     Avanza un paso de integración para el vector de estados x.
@@ -171,9 +181,10 @@ def do_once(tau, filename):
 
     # --- 1. Definición de parámetros ---
 
-    k = 2.0          # Ganancia del controlador H(s) = k
     dt = 0.01        # Paso de simulación en segundos
     t_final = 15.0   # Tiempo total de simulación
+
+    controlador_update = crear_controlador_p(2.0)
 
     # Validar el retardo
     if tau < 0:
@@ -266,9 +277,7 @@ def do_once(tau, filename):
         y_salida = (C @ x + D * u_retardada).item()
 
         # C) Calcular el error y la señal de control.
-
-        error = r - y_salida
-        u_control = k * error
+        u_control = controlador_update(r, y_salida)
 
         # D) Resolver la entrada que recibe la planta.
 
@@ -327,7 +336,7 @@ def do_once(tau, filename):
 
     plt.title(
         f'Simulación de lazo cerrado con retardo '
-        f'Tau={tau:04.2f}s (k={k:.2f})'
+        f'Tau={tau:04.2f}s (P)'
     )
 
     plt.xlabel('Tiempo (s)')
