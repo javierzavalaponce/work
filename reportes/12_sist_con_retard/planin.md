@@ -78,3 +78,87 @@ Bumpless transfer: Cómo pasar de manual a automático sin que la señal dé un 
 Ninguno de estos está en la ecuación del PID, y todos son los que hacen que un PID "funcione" en la vida real.
 
 ---
+
+¿Falta u_min/u_max para la saturación futura? 
+
+---
+
+Fase 3: Capa de Configuración (JSON) y Orquestador
+
+Objetivo: Desacoplar los parámetros del código, de modo que 
+tanto la simulación temporal como el análisis de Nyquist 
+consuman la misma "fuente de verdad" (un archivo JSON).
+
+Contrato JSON (esquema único):
+- planta: num, den (cualquier tamaño, tf2ss lo soporta).
+- controlador: kp, ki, kd (separados), u_min, u_max (null = sin saturación).
+- retardo: tau.
+- simulacion: dt, t_final.
+- analisis: omega_min, omega_max, puntos.
+
+Decisión de diseño (controlador):
+El JSON solo guarda kp, ki, kd. La capa de frecuencia 
+construye H_num/H_den a partir de ellos:
+  - P:   H_num=[kp],          H_den=[1]
+  - PI:  H_num=[kp, ki],      H_den=[1, 0]
+  - PID: H_num=[kd, kp, ki],  H_den=[1, 0, 0]
+Así se evita duplicación y desincronización entre capas.
+
+Decisión de diseño (saturación):
+u_min/u_max se incluyen en el JSON desde el inicio (null = sin límite).
+El código de simulación los ignorará hasta la fase de anti-windup,
+pero el contrato queda preparado para sistemas reales.
+
+Decisión de diseño (salidas):
+El script generará nombres de archivo ad-hoc a partir de los parámetros,
+ej: sim_tau0.70_kp2.00.png, nyquist_tau0.70.png.
+
+Arquitectura de archivos (separación de responsabilidades):
+- capa_datos.py:      carga y valida el JSON.
+- capa_tiempo.py:     simulación RK4 + buffer de retardo.
+- capa_frecuencia.py: análisis de Nyquist (evaluación en jω + e^(-jωτ)).
+- main.py:            orquestador; lee JSON y llama a las capas.
+
+Fase futura (visualizador):
+Una vez sólidas las capas, se envolverán en Flask (o Streamlit)
+para un formulario web con los 8 parámetros y visualización de
+las gráficas generadas. No se implementa hasta validar las capas.
+---
+
+sim4/
+├── conversion_tf2ss.py   ← tf2ss (matemática pura)
+├── capa_tiempo.py        ← simulación (importa tf2ss)
+├── capa_frecuencia.py    ← Nyquist (no necesita tf2ss por ahora)
+├── main.py               ← orquestador (futuro)
+└── params.json           ← configuración (futuro)
+
+
+PID: H(s) = kp + ki/s + kd·s = (kd·s² + kp·s + ki)/s → H_num = [kd, kp, ki], H_den = [1, 0, 0]
+
+
+
+{
+  "planta": {
+    "num": [10],
+    "den": [1, 2, 5]
+  },
+  "controlador": {
+      "kp": 2.0,
+      "ki": 0.5,
+      "kd": 0.1,
+      "u_min": null,
+      "u_max": null
+  }
+  "retardo": {
+    "tau": 0.7
+  },
+  "simulacion": {
+    "dt": 0.01,
+    "t_final": 15.0
+  },
+  "analisis": {
+    "omega_min": 0.01,
+    "omega_max": 10.0,
+    "puntos": 1000
+  }
+}
