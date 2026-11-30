@@ -57,3 +57,24 @@ Estado Actual:
 
 --Siguiente paso: Codificación del script nyquist.py usando la capa de datos y evaluación directa de polinomios.
 
+
+---
+
+2. ¿Qué te falta en la implementación práctica del PID? 
+
+El PID "de libro" es simple. El PID real (el que usan los PLCs industriales) 
+tiene detalles que no están en la ecuación y que son los que causan problemas:
+
+Saturación y Anti-windup: ¿Qué pasa si la planta no puede dar más del 100%? El integrador se "enrolla". (Lo vimos hoy).
+
+Derivative Kick: Si la referencia r da un salto brusco, el derivativo calcula una derivada infinita y da un pico enorme en u. Solución: derivar solo la salida (-Kd·dy/dt), no el error.
+
+Filtro derivativo: El derivativo amplifica el ruido de medición. En la práctica, se le pone un filtro pasa-bajos (Kd·s / (1 + s·Tf)).
+
+Discretización (Tustin vs. Euler): Cómo pasar de la ecuación continua a la implementación digital. (Hoy usamos Euler hacia adelante).
+
+Bumpless transfer: Cómo pasar de manual a automático sin que la señal dé un salto.
+
+Ninguno de estos está en la ecuación del PID, y todos son los que hacen que un PID "funcione" en la vida real.
+
+---

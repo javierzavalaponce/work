@@ -62,7 +62,7 @@ def main():
 
     if len(sys.argv) != 3:
         print(
-            "Uso: python misim_retardo_ntre_HyG_fase2.py "
+            "Uso: python sim3.py "
             "<tau> <output.png>"
         )
         sys.exit(1)
@@ -147,15 +147,19 @@ def crear_dinamica_desde_tf(num, den):
     return dinamica_sistema, A, B, C, D
 
 
-def crear_controlador_p(k):
-    """
-    Devuelve la función update del controlador P.
-    update(r, y) -> u
-    """
-    def update(r, y):
-        return k * (r - y)
+def crear_controlador(kp, ki=0.0, kd=0.0):
+    estado_inicial = {"integral": 0.0, "error_previo": 0.0}
+    def update(estado, r, y, dt):
+        error = r - y
+        # 1. Integral (solo suma si ki != 0)
+        integral_nueva = estado["integral"] + ki * error * dt
+        # 2. Derivativo (solo actúa si kd != 0)
+        derivativo = kd * (error - estado["error_previo"]) / dt
+        # 3. Acción de control
+        u = kp * error + integral_nueva + derivativo
+        return {"integral": integral_nueva, "error_previo": error}, u
+    return update, estado_inicial
 
-    return update
 
 def paso_rk4(dinamica_sistema, x, u, dt):
     """
@@ -184,7 +188,7 @@ def do_once(tau, filename):
     dt = 0.01        # Paso de simulación en segundos
     t_final = 15.0   # Tiempo total de simulación
 
-    controlador_update = crear_controlador_p(2.0)
+    ctrl, estado_ctrl = crear_controlador(kp=2.0, ki=0.5, kd=0.0)
 
     # Validar el retardo
     if tau < 0:
@@ -277,7 +281,7 @@ def do_once(tau, filename):
         y_salida = (C @ x + D * u_retardada).item()
 
         # C) Calcular el error y la señal de control.
-        u_control = controlador_update(r, y_salida)
+        estado_ctrl, u_control = ctrl(estado_ctrl, r, y_salida, dt)
 
         # D) Resolver la entrada que recibe la planta.
 
