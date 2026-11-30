@@ -62,7 +62,7 @@ def main():
 
     if len(sys.argv) != 3:
         print(
-            "Uso: python misim_retardo_ntre_HyG_fase2.py "
+            "Uso: python sim2.py "
             "<tau> <output.png>"
         )
         sys.exit(1)
