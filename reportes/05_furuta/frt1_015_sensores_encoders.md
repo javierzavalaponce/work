@@ -241,4 +241,34 @@ Led para monitores pin 12 arduino
 \label{fig:enco_incr_rot}
 \end{figure}
 
+\newpage
+
+## Tabla resumen - conexiones
+
+| Pin  | Arduino | Dispositivo | Señal |
+|:-----------:|:----------------------:|:-----------:|:-----:|
+| D0 | D0 | usb-serial | Rx |
+| D1 | D1 | usb-serial | Tx |
+| D2 | D2 | Enc Pendulo LPD3806 | Canal B |
+| D3 | D3 | Enc Pendulo LPD3806 | Canal A |
+| D4 | D4 | Sensor de vuelta IR | IR_PIN |
+| D5 | D5 | BTS7960 | R_PWM |
+| D6 | D6 | BTS7960 | L_PWM |
+| D7 | D7 | BTS7960 | R_EN |
+| D8 | D8 | BTS7960 | L_EN |
+| D9 | D9 | Enc EC11 | Out A |
+| D10 | D10 | Enc EC11 | Out B |
+| D11 | D11 | Enc EC11 | Switch / BUTTON_PIN |
+| D12 | D12 | Debug Pin | DEBUG_PIN1 |
+| D13 | D13 | Debug Pin & LED_BUILTIN | DEBUG_PIN2 |
+| A0 | A0 | BTS7960 | R_IS |
+| A1 | A1 | BTS7960 | L_IS |
+| A2–A3 | A2, A3 | **(libre)** | — |
+| A4 | SDA | Enc AS5600 | SDA I2c  |
+| A5 | SCL | Enc AS5600 | SCL I2c  |
+| 5V | +5V | Vcc | Alime |
+| 3V3 | 3V3 | - | — |
+| GND | GND | - | Tierra común |
+| VIN | VIN | - | — |
+
 
