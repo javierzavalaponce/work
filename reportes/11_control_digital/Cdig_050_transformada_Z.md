@@ -232,3 +232,185 @@ Para el filtro exponencial, $h[k]=(1−\alpha) \alpha^k u[k]$. El polo de
 $H(z)$ es $z=\alpha$, que es la base de esa exponencial: 
 si $∣\alpha∣<1$ la respuesta decae (estable), 
 si $∣\alpha∣>1$ explota (inestable).
+
+
+\newpage
+
+# Tabla de transformadas Z
+
+## 1. Definición
+
+La transformada Z bilateral de una señal discreta $x[k]$ se define como:
+
+$$
+X(z)=\mathcal{Z}\{x[k]\}
+=\sum_{k=-\infty}^{\infty}x[k]z^{-k}
+$$
+
+La transformada Z unilateral se define como:
+
+$$
+X(z)=\mathcal{Z}_u\{x[k]\}
+=\sum_{k=0}^{\infty}x[k]z^{-k}
+$$
+
+En esta tabla se utiliza principalmente la transformada Z unilateral para señales causales.
+
+## 2. Transformadas fundamentales
+
+| Señal discreta $x[k]$ | Transformada $X(z)$ | Región de convergencia (ROC) |
+|:---|:---|:---|
+| $\delta[k]$ | $1$ | Todo $z$ |
+| $\delta[k-n]$ | $z^{-n}$ | $z\neq 0$ |
+| $u[k]$ | $\dfrac{z}{z-1}$ | $|z|>1$ |
+| $a^k u[k]$ | $\dfrac{z}{z-a}$ | $|z|>|a|$ |
+| $k u[k]$ | $\dfrac{z}{(z-1)^2}$ | $|z|>1$ |
+| $k a^k u[k]$ | $\dfrac{az}{(z-a)^2}$ | $|z|>|a|$ |
+| $k^2u[k]$ | $\dfrac{z(z+1)}{(z-1)^3}$ | $|z|>1$ |
+| $a^k\cos(\omega k)u[k]$ | $\dfrac{z(z-a\cos\omega)}{z^2-2az\cos\omega+a^2}$ | $|z|>|a|$ |
+| $a^k\sin(\omega k)u[k]$ | $\dfrac{az\sin\omega}{z^2-2az\cos\omega+a^2}$ | $|z|>|a|$ |
+| $r^k\sin(\omega k)u[k]$ | $\dfrac{rz\sin\omega}{z^2-2rz\cos\omega+r^2}$ | $|z|>|r|$ |
+
+Donde:
+
+- $\delta[k]$: impulso unitario discreto.
+- $u[k]$: escalón unitario discreto.
+- $k$: índice de tiempo discreto.
+- $a,r$: constantes.
+- $\omega$: frecuencia angular en radianes por muestra.
+
+## 3. Propiedades de la transformada Z
+
+| Propiedad | Dominio discreto | Dominio Z |
+|:---|:---|:---|
+| Linealidad | $ax[k]+by[k]$ | $aX(z)+bY(z)$ |
+| Desplazamiento hacia la derecha | $x[k-n]$ | $z^{-n}X(z)$ |
+| Desplazamiento hacia la izquierda | $x[k+n]$ | $z^n\left[X(z)-\displaystyle\sum_{m=0}^{n-1}x[m]z^{-m}\right]$ |
+| Multiplicación por $a^k$ | $a^kx[k]$ | $X(z/a)$ |
+| Multiplicación por $k$ | $kx[k]$ | $-z\dfrac{dX(z)}{dz}$ |
+| Primera diferencia | $x[k]-x[k-1]$ | $(1-z^{-1})X(z)$ |
+| Acumulación | $\displaystyle\sum_{m=0}^{k}x[m]$ | $\dfrac{X(z)}{1-z^{-1}}$ |
+| Convolución | $x[k]*y[k]$ | $X(z)Y(z)$ |
+
+**Nota:** Las expresiones de desplazamiento y diferencia corresponden a la transformada unilateral y consideran condiciones iniciales nulas cuando así se requiere. Para la transformada bilateral, las propiedades de desplazamiento tienen una forma más directa.
+
+## 4. Transformadas de diferencias finitas
+
+Estas expresiones son importantes para obtener ecuaciones en diferencias y funciones de transferencia digitales.
+
+| Expresión | Transformada Z unilateral |
+|:---|:---|
+| $x[k-1]$ | $z^{-1}X(z)+x[-1]$ |
+| $x[k-2]$ | $z^{-2}X(z)+z^{-1}x[-1]+x[-2]$ |
+| $x[k]-x[k-1]$ | $(1-z^{-1})X(z)-x[-1]$ |
+| $x[k]-2x[k-1]+x[k-2]$ | $(1-z^{-1})^2X(z)-x[-1]+z^{-1}x[-1]-z^{-1}x[-2]$ |
+
+## 5. Entradas típicas en sistemas de control digital
+
+| Entrada | Señal discreta | Transformada Z |
+|:---|:---|:---|
+| Impulso unitario | $\delta[k]$ | $1$ |
+| Escalón unitario | $u[k]$ | $\dfrac{z}{z-1}$ |
+| Rampa unitaria | $ku[k]$ | $\dfrac{z}{(z-1)^2}$ |
+| Parábola unitaria | $\dfrac{k(k-1)}{2}u[k]$ | $\dfrac{z}{(z-1)^3}$ |
+| Exponencial | $a^ku[k]$ | $\dfrac{z}{z-a}$ |
+| Sinusoidal | $\sin(\omega k)u[k]$ | $\dfrac{z\sin\omega}{z^2-2z\cos\omega+1}$ |
+| Cosenoidal | $\cos(\omega k)u[k]$ | $\dfrac{z(z-\cos\omega)}{z^2-2z\cos\omega+1}$ |
+
+## 6. Correspondencia entre ecuaciones en diferencias y transformada Z
+
+Considérese un sistema discreto:
+
+$$
+y[k]+a_1y[k-1]+a_2y[k-2]
+=b_0u[k]+b_1u[k-1]
+$$
+
+Con condiciones iniciales nulas, aplicando transformada Z:
+
+$$
+Y(z)(1+a_1z^{-1}+a_2z^{-2})
+=
+U(z)(b_0+b_1z^{-1})
+$$
+
+La función de transferencia resulta:
+
+$$
+G(z)=\frac{Y(z)}{U(z)}
+=
+\frac{b_0+b_1z^{-1}}
+{1+a_1z^{-1}+a_2z^{-2}}
+$$
+
+## 7. Relación entre el plano S y el plano Z
+
+Para un sistema muestreado con periodo $T_s$:
+
+$$
+z=e^{sT_s}
+$$
+
+Si:
+
+$$
+s=\sigma+j\omega
+$$
+
+Entonces:
+
+$$
+z=e^{\sigma T_s}e^{j\omega T_s}
+$$
+
+El módulo de $z$ es:
+
+$$
+|z|=e^{\sigma T_s}
+$$
+
+Por tanto:
+
+- Semiplano izquierdo del plano S: interior del círculo unitario.
+- Eje imaginario del plano S: circunferencia unitaria.
+- Semiplano derecho del plano S: exterior del círculo unitario.
+
+Para un sistema discreto causal y estable, todos los polos deben encontrarse estrictamente dentro del círculo unitario:
+
+$$
+|z_i|<1
+$$
+
+## 8. Relación con la frecuencia digital
+
+Sobre la circunferencia unitaria:
+
+$$
+z=e^{j\Omega}
+$$
+
+Donde $\Omega$ es la frecuencia angular digital, expresada en radianes por muestra.
+
+La relación con la frecuencia angular continua es:
+
+$$
+\Omega=\omega T_s
+$$
+
+Y con la frecuencia en hertz:
+
+$$
+\Omega=2\pi fT_s
+$$
+
+## 9. Convención y observaciones
+
+- $k$: índice de tiempo discreto.
+- $T_s$: periodo de muestreo.
+- $f_s=1/T_s$: frecuencia de muestreo.
+- $z$: variable compleja de la transformada Z.
+- $X(z)$: transformada Z de $x[k]$.
+- ROC: región de convergencia.
+
+**Importante:** La transformada Z no queda completamente determinada por su expresión algebraica si no se especifica la región de convergencia. Esta región permite distinguir señales causales, anticausales y bilaterales.
+
