@@ -236,9 +236,9 @@ si $∣\alpha∣>1$ explota (inestable).
 
 \newpage
 
-# Tabla de transformadas Z
+### Tabla de transformadas Z
 
-## 1. Definición
+#### 1. Definición
 
 La transformada Z bilateral de una señal discreta $x[k]$ se define como:
 
@@ -256,7 +256,7 @@ $$
 
 En esta tabla se utiliza principalmente la transformada Z unilateral para señales causales.
 
-## 2. Transformadas fundamentales
+#### 2. Transformadas fundamentales
 
 | Señal discreta $x[k]$ | Transformada $X(z)$ | Región de convergencia (ROC) |
 |:---|:---|:---|
@@ -279,7 +279,7 @@ Donde:
 - $a,r$: constantes.
 - $\omega$: frecuencia angular en radianes por muestra.
 
-## 3. Propiedades de la transformada Z
+#### 3. Propiedades de la transformada Z
 
 | Propiedad | Dominio discreto | Dominio Z |
 |:---|:---|:---|
@@ -294,7 +294,7 @@ Donde:
 
 **Nota:** Las expresiones de desplazamiento y diferencia corresponden a la transformada unilateral y consideran condiciones iniciales nulas cuando así se requiere. Para la transformada bilateral, las propiedades de desplazamiento tienen una forma más directa.
 
-## 4. Transformadas de diferencias finitas
+#### 4. Transformadas de diferencias finitas
 
 Estas expresiones son importantes para obtener ecuaciones en diferencias y funciones de transferencia digitales.
 
@@ -305,7 +305,7 @@ Estas expresiones son importantes para obtener ecuaciones en diferencias y funci
 | $x[k]-x[k-1]$ | $(1-z^{-1})X(z)-x[-1]$ |
 | $x[k]-2x[k-1]+x[k-2]$ | $(1-z^{-1})^2X(z)-x[-1]+z^{-1}x[-1]-z^{-1}x[-2]$ |
 
-## 5. Entradas típicas en sistemas de control digital
+#### 5. Entradas típicas en sistemas de control digital
 
 | Entrada | Señal discreta | Transformada Z |
 |:---|:---|:---|
@@ -317,7 +317,7 @@ Estas expresiones son importantes para obtener ecuaciones en diferencias y funci
 | Sinusoidal | $\sin(\omega k)u[k]$ | $\dfrac{z\sin\omega}{z^2-2z\cos\omega+1}$ |
 | Cosenoidal | $\cos(\omega k)u[k]$ | $\dfrac{z(z-\cos\omega)}{z^2-2z\cos\omega+1}$ |
 
-## 6. Correspondencia entre ecuaciones en diferencias y transformada Z
+#### 6. Correspondencia entre ecuaciones en diferencias y transformada Z
 
 Considérese un sistema discreto:
 
@@ -343,7 +343,7 @@ G(z)=\frac{Y(z)}{U(z)}
 {1+a_1z^{-1}+a_2z^{-2}}
 $$
 
-## 7. Relación entre el plano S y el plano Z
+#### 7. Relación entre el plano S y el plano Z
 
 Para un sistema muestreado con periodo $T_s$:
 
@@ -381,7 +381,7 @@ $$
 |z_i|<1
 $$
 
-## 8. Relación con la frecuencia digital
+#### 8. Relación con la frecuencia digital
 
 Sobre la circunferencia unitaria:
 
@@ -403,7 +403,7 @@ $$
 \Omega=2\pi fT_s
 $$
 
-## 9. Convención y observaciones
+#### 9. Convención y observaciones
 
 - $k$: índice de tiempo discreto.
 - $T_s$: periodo de muestreo.
