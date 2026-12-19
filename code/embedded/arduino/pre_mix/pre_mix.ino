@@ -3,7 +3,7 @@
 #include <LiquidCrystal.h>
 
 
-#define SIN_MULTIPLEXOR (1)
+//#define SIN_MULTIPLEXOR (1)
 // ============================================================================
 // CONFIGURACIÓN DE PINES
 // ============================================================================
@@ -191,9 +191,10 @@ bool isPlaying = false;
 void showSplash() {
   lcd.clear();
   lcd.setCursor(0, 0);
-  lcd.print("ESIME CULHUACAN");
+  lcd.print(" PRODUCCIONES");
+//lcd.print("ESIME CULHUACAN");
   lcd.setCursor(0, 1);
-  lcd.print(" smpl multitrack");
+  lcd.print("HOMERO SOUNDSYS");
   delay(2000);
 
   // Escaneo y reporte rápido de los 6 módulos en la cortinilla
