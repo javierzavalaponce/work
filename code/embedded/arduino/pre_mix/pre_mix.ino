@@ -2,6 +2,8 @@
 #include <SoftwareSerial.h>
 #include <LiquidCrystal.h>
 
+
+#define SIN_MULTIPLEXOR (1)
 // ============================================================================
 // CONFIGURACIÓN DE PINES
 // ============================================================================
@@ -92,6 +94,42 @@ void mp3Broadcast(uint8_t cmd, uint8_t dataH, uint8_t dataL, uint8_t feedback = 
   delay(25); // Breve espera para procesamiento en todos los chips
 }
 
+void diagnosticoUART() {
+  while (mp3Serial.available()) {
+    mp3Serial.read();
+  }
+
+  Serial.println(F("Consultando HW-311..."));
+
+  // Solicitar estado del reproductor
+  mp3Broadcast(0x42, 0x00, 0x00, 0x01);
+
+  unsigned long inicio = millis();
+  bool respuesta = false;
+
+  while (millis() - inicio < 500) {
+    while (mp3Serial.available()) {
+      uint8_t dato = mp3Serial.read();
+
+      Serial.print("0x");
+      if (dato < 0x10) Serial.print("0");
+      Serial.print(dato, HEX);
+      Serial.print(" ");
+
+      respuesta = true;
+    }
+  }
+
+  Serial.println();
+
+  if (respuesta) {
+    Serial.println(F("El modulo envio datos UART"));
+  } else {
+    Serial.println(F("SIN RESPUESTA UART"));
+  }
+}
+
+
 void multitrackInit() {
   mp3Serial.begin(9600);
   delay(500); // Espera a que los 6 módulos arranquen
@@ -110,11 +148,17 @@ void multitrackPlay(uint16_t track) {
   mp3Broadcast(0x03, (uint8_t)(track >> 8), (uint8_t)(track & 0xFF));
 }
 
+void multitrackPlayLoop(uint16_t track) {
+  // Comando 0x08: repetir indefinidamente una pista
+  mp3Broadcast(0x08,
+               (uint8_t)(track >> 8),
+               (uint8_t)(track & 0xFF));
+}
+
 void multitrackStop() {
   // Comando 0x16: Stop
   mp3Broadcast(0x16, 0x00, 0x00);
 }
-
 void multitrackPause() {
   // Comando 0x0E: Pause
   mp3Broadcast(0x0E, 0x00, 0x00);
@@ -221,8 +265,17 @@ void setup() {
   multitrackInit();
   pinMode(PIN_MP3_RX, INPUT_PULLUP); // Evita lecturas flotantes al conmutar el multiplexor
 
+  diagnosticoUART();
+
+  #ifndef SIN_MULTIPLEXOR
   // Cortinilla inicial con diagnóstico de los 6 módulos
   showSplash();
+  #else
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("YX5300 - TEST");
+  delay(1000);
+  #endif
 
   // Mostrar menú principal
   updateMenuDisplay();
@@ -261,7 +314,7 @@ void loop() {
 
         // Si estaba sonando, cambiar de pista reinicia la reproducción en la nueva pista
         if (isPlaying) {
-          multitrackPlay(currentTrack);
+          multitrackPlayLoop(currentTrack);
         }
         updateMenuDisplay();
       }
